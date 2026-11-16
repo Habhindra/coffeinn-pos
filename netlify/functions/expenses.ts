@@ -10,51 +10,70 @@ if (process.env.NODE_ENV !== 'production') global.prisma = prisma;
 
 export const handler: Handler = async (event) => {
   const method = event.httpMethod;
+  const headers = {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+  };
+
+  if (method === 'OPTIONS') {
+    return { statusCode: 204, headers, body: '' };
+  }
 
   try {
+    // 1. GET: Fetch Expenses dengan Filter Bulan & Tahun
     if (method === 'GET') {
+      const queryParams = event.queryStringParameters || {};
+      const month = queryParams.month;
+      const year = queryParams.year;
+
+      let whereClause = {};
+      if (month && year) {
+        const startDate = new Date(`${year}-${month}-01T00:00:00.000Z`);
+        const endDate = new Date(new Date(`${year}-${month}-01T00:00:00.000Z`).setUTCMonth(startDate.getUTCMonth() + 1));
+        
+        whereClause = {
+          date: {
+            gte: startDate,
+            lt: endDate,
+          },
+        };
+      }
+
       const expenses = await prisma.expense.findMany({
+        where: whereClause,
         orderBy: { date: 'desc' },
       });
 
+      // Hitung total pengeluaran
+      const totalExpense = expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+
       return {
         statusCode: 200,
-        headers: { 
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*' 
-        },
-        body: JSON.stringify(expenses),
+        headers,
+        body: JSON.stringify({ expenses, totalExpense }),
       };
     }
 
+    // 2. POST: Add New Expense (Mendukung Notes)
     if (method === 'POST') {
       const body = JSON.parse(event.body || '{}');
-      const { title, category, amount, date } = body;
+      const { title, category, amount, notes, date } = body;
 
       if (!title || !amount) {
         return {
           statusCode: 400,
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({ message: 'Judul dan nominal pengeluaran wajib diisi' }),
         };
       }
 
-      // Parser Tanggal yang Aman (Mendukung DD/MM/YYYY maupun YYYY-MM-DD)
       let parsedDate = new Date();
       if (date) {
-        if (typeof date === 'string' && date.includes('/')) {
-          const parts = date.split('/');
-          if (parts.length === 3) {
-            parsedDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
-          }
-        } else {
-          const d = new Date(date);
-          if (!isNaN(d.getTime())) {
-            parsedDate = d;
-          }
-        }
-        if (isNaN(parsedDate.getTime())) {
-          parsedDate = new Date();
+        const d = new Date(date);
+        if (!isNaN(d.getTime())) {
+          parsedDate = d;
         }
       }
 
@@ -63,20 +82,19 @@ export const handler: Handler = async (event) => {
           title: String(title),
           category: category ? String(category) : 'Bahan Baku',
           amount: parseFloat(amount),
+          notes: notes ? String(notes) : null,
           date: parsedDate,
         },
       });
 
       return {
         statusCode: 201,
-        headers: { 
-          'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*' 
-        },
+        headers,
         body: JSON.stringify({ success: true, expense }),
       };
     }
 
+    // 3. DELETE: Remove Expense
     if (method === 'DELETE') {
       const body = JSON.parse(event.body || '{}');
       const { id } = body;
@@ -84,7 +102,7 @@ export const handler: Handler = async (event) => {
       if (!id) {
         return {
           statusCode: 400,
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({ message: 'ID Pengeluaran diperlukan' }),
         };
       }
@@ -93,19 +111,19 @@ export const handler: Handler = async (event) => {
 
       return {
         statusCode: 200,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ success: true }),
       };
     }
 
-    return { statusCode: 405, body: 'Method Not Allowed' };
+    return { statusCode: 405, headers, body: 'Method Not Allowed' };
   } catch (error: any) {
     console.error('Error Expenses Function:', error);
     return {
       statusCode: 500,
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
-        message: 'Gagal mencatat pengeluaran',
+        message: 'Gagal memproses pengeluaran',
         error: error.message || String(error),
       }),
     };

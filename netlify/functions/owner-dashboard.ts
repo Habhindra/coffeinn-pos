@@ -1,7 +1,12 @@
 import { Handler } from '@netlify/functions';
 import { PrismaClient } from '@prisma/client';
 
-const prisma = new PrismaClient();
+declare global {
+  var prisma: PrismaClient | undefined;
+}
+
+const prisma = global.prisma || new PrismaClient({ log: ['error'] });
+if (process.env.NODE_ENV !== 'production') global.prisma = prisma;
 
 export const handler: Handler = async (event) => {
   if (event.httpMethod !== 'GET') {
@@ -71,7 +76,7 @@ export const handler: Handler = async (event) => {
 
       if (trx.items && Array.isArray(trx.items)) {
         trx.items.forEach((item) => {
-          const itemHpp = Number(item.hpp || 0) * item.quantity;
+          const itemHpp = Number(item.hppAtSale || item.menu?.hpp || 0) * item.quantity;
           totalHpp += itemHpp;
 
           const menuName = item.menu?.name || 'Menu';
@@ -79,7 +84,7 @@ export const handler: Handler = async (event) => {
             menuSalesMap[menuName] = { name: menuName, qty: 0, totalSales: 0 };
           }
           menuSalesMap[menuName].qty += item.quantity;
-          menuSalesMap[menuName].totalSales += Number(item.price || 0) * item.quantity;
+          menuSalesMap[menuName].totalSales += Number(item.priceAtSale || item.menu?.price || 0) * item.quantity;
         });
       }
     });

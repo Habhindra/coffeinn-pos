@@ -44,7 +44,7 @@ export const PinLogin: React.FC<PinLoginProps> = ({ onSuccess }) => {
 
     // 2. Jika PIN lain, coba kirim ke API Function
     try {
-      const res = await fetch('/.netlify/functions/auth-pin', {
+      const res = await fetch('/.netlify/functions/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pin: inputPin }),
