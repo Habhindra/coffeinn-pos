@@ -291,7 +291,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                   fetchPendingBills();
                   setIsPendingModalOpen(true);
                 }}
-                className="flex items-center justify-center bg-stone-100 hover:bg-stone-100 text-stone-900 border border-stone-300 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95"
+                className="flex items-center justify-center bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95 shadow-sm"
               >
                 Bill Pending ({pendingBills.length})
               </button>
@@ -413,8 +413,8 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
 
       {/* PANEL KERANJANG DESKTOP */}
       <div className="hidden lg:flex lg:w-96 bg-white border-l border-stone-200 p-6 flex-col justify-between shadow-lg">
-        <div className="flex flex-col justify-between h-full">
-          <div>
+        <div className="flex flex-col h-full min-h-0">
+          <div className="flex flex-col flex-1 min-h-0">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2 text-stone-900">
                 
@@ -460,7 +460,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
               </div>
             </div>
 
-            <div className="space-y-2.5 max-h-[32vh] overflow-y-auto pr-1">
+            <div className="space-y-2.5 flex-1 overflow-y-auto pr-1 min-h-0">
               {cart.length === 0 ? (
                 <p className="text-stone-400 text-center py-6 text-sm font-medium">
                   Keranjang masih kosong
@@ -623,19 +623,9 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
           onClick={() => setIsMobileCartOpen(true)}
           className="w-full bg-stone-900 hover:bg-stone-800 text-white px-5 py-3.5 rounded-2xl shadow-lg flex items-center justify-between transition active:scale-[0.98]"
         >
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              
-              {totalItemsCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-stone-100 text-white font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-stone-900">
-                  {totalItemsCount}
-                </span>
-              )}
-            </div>
-            <span className="font-bold text-sm">
-              {totalItemsCount > 0 ? `${totalItemsCount} Item di Keranjang` : 'Keranjang Kosong'}
-            </span>
-          </div>
+          <span className="font-bold text-sm">
+            {totalItemsCount > 0 ? `${totalItemsCount} Item di Keranjang` : 'Keranjang Kosong'}
+          </span>
           <span className="font-bold tracking-tight text-sm">
             Rp {totalAmount.toLocaleString('id-ID')}
           </span>

@@ -31,8 +31,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
   const [recipeName, setRecipeName] = useState('');
   const [sellingPrice, setSellingPrice] = useState<number>(0);
   const [ingredients, setIngredients] = useState<Ingredient[]>([
-    { id: '1', name: 'Bijikopi (Espresso Blend)', costPerUnit: 200, unit: 'gram', amountUsed: 18 },
-    { id: '2', name: 'Fresh Milk', costPerUnit: 20, unit: 'ml', amountUsed: 120 },
+    { id: '1', name: '', costPerUnit: 0, unit: 'gr', amountUsed: 0 },
+    { id: '2', name: '', costPerUnit: 0, unit: 'ml', amountUsed: 0 },
   ]);
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
   const addIngredient = () => {
     setIngredients([
       ...ingredients,
-      { id: Date.now().toString(), name: '', costPerUnit: 0, unit: 'gram', amountUsed: 0 },
+      { id: Date.now().toString(), name: '', costPerUnit: 0, unit: 'gr', amountUsed: 0 },
     ]);
   };
 
@@ -313,11 +313,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
               {/* List Bahan Baku */}
               <div className="space-y-2 mb-4">
                 <label className="block text-[11px] font-bold text-stone-600">Komposisi Bahan Baku</label>
-                {ingredients.map((ing) => (
+                {ingredients.map((ing, idx) => (
                   <div key={ing.id} className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 flex flex-col sm:flex-row gap-2 sm:items-center">
                     <input
                       type="text"
-                      placeholder="Nama Bahan"
+                      placeholder={idx === 0 ? 'Contoh: Biji Kopi (Espresso Blend)' : idx === 1 ? 'Contoh: Fresh Milk' : 'Nama Bahan'}
                       value={ing.name}
                       onChange={(e) => updateIngredient(ing.id, 'name', e.target.value)}
                       className="w-full sm:flex-1 bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-800"
@@ -328,23 +328,25 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                         <div className="flex gap-1 items-center">
                           <input
                             type="number"
+                            min="0"
                             placeholder="18"
                             value={ing.amountUsed || ''}
-                            onChange={(e) => updateIngredient(ing.id, 'amountUsed', Number(e.target.value))}
+                            onChange={(e) => updateIngredient(ing.id, 'amountUsed', Math.max(0, Number(e.target.value)))}
                             className="w-14 bg-white border border-stone-200 rounded-lg px-2 py-1 text-xs font-bold text-stone-800"
                           />
-                          <span className="text-[10px] font-bold text-stone-400">{ing.unit}</span>
+                          <span className="text-[10px] font-bold text-stone-400">gr/ml</span>
                         </div>
                       </div>
 
                       <div className="flex flex-col">
-                        <span className="text-[9px] font-bold text-stone-400">Modal (Rp/{ing.unit})</span>
+                        <span className="text-[9px] font-bold text-stone-400">Modal (Rp/gr/ml)</span>
                         <div className="flex gap-1 items-center">
                           <input
                             type="number"
+                            min="0"
                             placeholder="200"
                             value={ing.costPerUnit || ''}
-                            onChange={(e) => updateIngredient(ing.id, 'costPerUnit', Number(e.target.value))}
+                            onChange={(e) => updateIngredient(ing.id, 'costPerUnit', Math.max(0, Number(e.target.value)))}
                             className="w-18 bg-white border border-stone-200 rounded-lg px-2 py-1 text-xs font-bold text-stone-800"
                           />
                           <button
