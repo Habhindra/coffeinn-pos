@@ -45,6 +45,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
   const [pendingBills, setPendingBills] = useState<any[]>([]);
   const [isPendingModalOpen, setIsPendingModalOpen] = useState(false);
   const [editingPendingId, setEditingPendingId] = useState<string | null>(null);
+  const [pendingSavedInfo, setPendingSavedInfo] = useState<{ customerName: string; totalAmount: number } | null>(null);
 
   // State Modal Riwayat & Omset Harian (untuk Kasir & Owner)
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -228,7 +229,10 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
         if (targetStatus === 'COMPLETED') {
           setLastTransaction(data.transaction);
         } else {
-          alert('Pesanan disimpan ke Bill Pending!');
+          setPendingSavedInfo({
+            customerName: customerName.trim() || 'Pelanggan',
+            totalAmount,
+          });
         }
         setCart([]);
         setCashPaid('');
@@ -257,51 +261,64 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
     <div className="relative flex flex-col lg:flex-row h-screen bg-stone-100 text-stone-800 overflow-hidden font-sans">
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 pb-28 lg:pb-6">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 pb-3 border-b border-stone-200">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-stone-900 text-white flex items-center justify-center font-bold text-sm">
-              C
+          <div className="flex items-center justify-between w-full sm:w-auto">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-stone-900 text-white flex items-center justify-center font-bold text-sm">
+                C
+              </div>
+              <div>
+                <h1 className="text-base sm:text-lg font-bold text-stone-900 leading-tight">Coffeinn POS</h1>
+                <p className="text-xs text-stone-500">
+                  {currentUser.name} · <span className="uppercase">{currentUser.role}</span>
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-base sm:text-lg font-bold text-stone-900 leading-tight">Coffeinn POS</h1>
-              <p className="text-xs text-stone-500">
-                {currentUser.name} · <span className="uppercase">{currentUser.role}</span>
-              </p>
-            </div>
+
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                className="sm:hidden bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3 py-1.5 rounded-xl text-xs font-bold transition active:scale-95"
+              >
+                Log Out
+              </button>
+            )}
           </div>
           
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={() => {
-                fetchPendingBills();
-                setIsPendingModalOpen(true);
-              }}
-              className="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95"
-            >
-              Bill Pending ({pendingBills.length})
-            </button>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+            <div className="grid grid-cols-2 sm:flex gap-2">
+              <button
+                onClick={() => {
+                  fetchPendingBills();
+                  setIsPendingModalOpen(true);
+                }}
+                className="flex items-center justify-center bg-stone-100 hover:bg-stone-100 text-stone-900 border border-stone-300 px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95"
+              >
+                Bill Pending ({pendingBills.length})
+              </button>
 
-            <button
-              onClick={() => setIsHistoryOpen(true)}
-              className="flex items-center gap-1.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 shadow-sm"
-            >
-               Omset & Riwayat
-            </button>
+              <button
+                onClick={() => setIsHistoryOpen(true)}
+                className="flex items-center justify-center bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 shadow-sm"
+              >
+                Omset & Riwayat
+              </button>
+            </div>
 
             {currentUser.role === 'OWNER' && onOpenDashboard && (
               <button
                 onClick={onOpenDashboard}
-                className="flex items-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 shadow-sm"
+                className="w-full sm:w-auto flex items-center justify-center bg-stone-900 hover:bg-stone-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95 shadow-sm"
               >
-                 Dashboard Owner
+                Dashboard Owner
               </button>
             )}
             
             {onLogout && (
               <button
                 onClick={onLogout}
-                className="flex items-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95"
+                className="hidden sm:flex items-center bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3.5 py-2 rounded-xl text-xs font-bold transition active:scale-95"
               >
-                 Keluar
+                Log Out
               </button>
             )}
           </div>
@@ -399,7 +416,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
         <div className="flex flex-col justify-between h-full">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2 text-amber-700">
+              <div className="flex items-center gap-2 text-stone-900">
                 
                 <h2 className="text-xl font-bold text-stone-900">Keranjang Pesanan</h2>
               </div>
@@ -457,7 +474,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                     <div className="flex justify-between items-center">
                       <div>
                         <h4 className="font-bold text-sm text-stone-800">{item.name}</h4>
-                        <p className="text-xs font-bold text-amber-700 mt-0.5 tabular-nums">
+                        <p className="text-xs font-bold text-stone-900 mt-0.5 tabular-nums">
                           Rp {(Number(item.price) * item.quantity).toLocaleString('id-ID')}
                         </p>
                       </div>
@@ -495,7 +512,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
           <div className="mt-4 pt-3 border-t border-stone-200">
             <div className="flex justify-between items-center mb-4">
               <span className="text-stone-600 font-bold">Total Tagihan</span>
-              <span className="text-2xl font-bold tracking-tight text-amber-700">
+              <span className="text-2xl font-bold tracking-tight text-stone-900">
                 Rp {totalAmount.toLocaleString('id-ID')}
               </span>
             </div>
@@ -505,7 +522,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                 onClick={() => setPaymentMethod('CASH')}
                 className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition ${
                   paymentMethod === 'CASH'
-                    ? 'bg-amber-50/60 border-stone-900 text-amber-700 shadow-sm'
+                    ? 'bg-stone-100 border-stone-900 text-stone-900 shadow-sm'
                     : 'border-stone-200 bg-stone-50 text-stone-500 hover:bg-stone-100'
                 }`}
               >
@@ -515,7 +532,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                 onClick={() => setPaymentMethod('QRIS')}
                 className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition ${
                   paymentMethod === 'QRIS'
-                    ? 'bg-amber-50/60 border-stone-900 text-amber-700 shadow-sm'
+                    ? 'bg-stone-100 border-stone-900 text-stone-900 shadow-sm'
                     : 'border-stone-200 bg-stone-50 text-stone-500 hover:bg-stone-100'
                 }`}
               >
@@ -541,7 +558,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                   <button
                     type="button"
                     onClick={() => setCashPaid(totalAmount.toString())}
-                    className="py-1 px-2 rounded-lg bg-stone-100 hover:bg-slate-200 text-amber-700 font-bold text-[11px] border border-stone-200 transition active:scale-95"
+                    className="py-1 px-2 rounded-lg bg-stone-100 hover:bg-slate-200 text-stone-900 font-bold text-[11px] border border-stone-200 transition active:scale-95"
                   >
                     Uang Pas
                   </button>
@@ -564,7 +581,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                 {numericCashPaid > 0 && (
                   <p
                     className={`text-xs mt-2 font-bold ${
-                      change >= 0 ? 'text-emerald-600' : 'text-red-500'
+                      change >= 0 ? 'text-stone-900' : 'text-stone-900'
                     }`}
                   >
                     {change >= 0
@@ -610,7 +627,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
             <div className="relative">
               
               {totalItemsCount > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-stone-900">
+                <span className="absolute -top-2 -right-2 bg-stone-100 text-white font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-stone-900">
                   {totalItemsCount}
                 </span>
               )}
@@ -634,7 +651,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
           />
           <div className="relative bg-white border-t border-stone-200 rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl z-10">
             <div className="flex justify-between items-center mb-4">
-              <div className="flex items-center gap-2 text-amber-700">
+              <div className="flex items-center gap-2 text-stone-900">
                 
                 <h2 className="text-lg font-bold text-stone-900">Keranjang Pesanan</h2>
               </div>
@@ -698,7 +715,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                     <div className="flex justify-between items-center">
                       <div>
                         <h4 className="font-bold text-sm text-stone-800">{item.name}</h4>
-                        <p className="text-xs font-bold text-amber-700 mt-0.5 tabular-nums">
+                        <p className="text-xs font-bold text-stone-900 mt-0.5 tabular-nums">
                           Rp {(Number(item.price) * item.quantity).toLocaleString('id-ID')}
                         </p>
                       </div>
@@ -735,7 +752,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
             <div className="pt-3 border-t border-stone-200">
               <div className="flex justify-between items-center mb-3">
                 <span className="text-stone-600 font-bold text-sm">Total Tagihan</span>
-                <span className="text-xl font-bold tracking-tight text-amber-700">
+                <span className="text-xl font-bold tracking-tight text-stone-900">
                   Rp {totalAmount.toLocaleString('id-ID')}
                 </span>
               </div>
@@ -745,7 +762,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                   onClick={() => setPaymentMethod('CASH')}
                   className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition ${
                     paymentMethod === 'CASH'
-                      ? 'bg-amber-50/60 border-stone-900 text-amber-700 shadow-sm'
+                      ? 'bg-stone-100 border-stone-900 text-stone-900 shadow-sm'
                       : 'border-stone-200 bg-stone-50 text-stone-500 hover:bg-stone-100'
                   }`}
                 >
@@ -755,7 +772,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                   onClick={() => setPaymentMethod('QRIS')}
                   className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition ${
                     paymentMethod === 'QRIS'
-                      ? 'bg-amber-50/60 border-stone-900 text-amber-700 shadow-sm'
+                      ? 'bg-stone-100 border-stone-900 text-stone-900 shadow-sm'
                       : 'border-stone-200 bg-stone-50 text-stone-500 hover:bg-stone-100'
                   }`}
                 >
@@ -780,7 +797,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                     <button
                       type="button"
                       onClick={() => setCashPaid(totalAmount.toString())}
-                      className="py-1.5 px-2 rounded-lg bg-stone-100 hover:bg-slate-200 text-amber-700 font-bold text-[11px] border border-stone-200 transition active:scale-95"
+                      className="py-1.5 px-2 rounded-lg bg-stone-100 hover:bg-slate-200 text-stone-900 font-bold text-[11px] border border-stone-200 transition active:scale-95"
                     >
                       Uang Pas
                     </button>
@@ -802,7 +819,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                   {numericCashPaid > 0 && (
                     <p
                       className={`text-xs mt-2 font-bold ${
-                        change >= 0 ? 'text-emerald-600' : 'text-red-500'
+                        change >= 0 ? 'text-stone-900' : 'text-stone-900'
                       }`}
                     >
                       {change >= 0
@@ -842,7 +859,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
       {lastTransaction && (
         <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white border border-stone-200 rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl">
-            <CheckCircle size={52} className="text-emerald-500 mx-auto mb-3" />
+            <CheckCircle size={52} className="text-stone-900 mx-auto mb-3" />
             <h3 className="text-xl font-bold text-stone-800 mb-1">Transaksi Berhasil!</h3>
             <p className="text-stone-500 text-xs mb-1 font-mono">
               ID: {lastTransaction.id}
@@ -885,9 +902,9 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
 
             {/* Summary Omset Hari Ini & Filter */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-              <div className="bg-amber-50/60 border border-stone-200 rounded-xl p-3.5">
-                <p className="text-[11px] font-extrabold uppercase text-amber-700 tracking-wider">Omset Hari Ini</p>
-                <p className="text-xl font-bold tracking-tight text-amber-800 mt-0.5 tabular-nums">
+              <div className="bg-stone-100 border border-stone-200 rounded-xl p-3.5">
+                <p className="text-[11px] font-extrabold uppercase text-stone-900 tracking-wider">Omset Hari Ini</p>
+                <p className="text-xl font-bold tracking-tight text-stone-900 mt-0.5 tabular-nums">
                   Rp {(historyData?.summary?.todayOmset || 0).toLocaleString('id-ID')}
                 </p>
                 <p className="text-[11px] text-stone-500 font-medium mt-0.5">
@@ -915,7 +932,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                   type="button"
                   onClick={() => setHistoryFilterMode('DATE')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                    historyFilterMode === 'DATE' ? 'bg-white text-amber-700 shadow-sm' : 'text-stone-600'
+                    historyFilterMode === 'DATE' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
                   }`}
                 >
                   Tanggal
@@ -924,7 +941,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                   type="button"
                   onClick={() => setHistoryFilterMode('MONTH')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
-                    historyFilterMode === 'MONTH' ? 'bg-white text-amber-700 shadow-sm' : 'text-stone-600'
+                    historyFilterMode === 'MONTH' ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-600'
                   }`}
                 >
                   Bulan
@@ -967,8 +984,8 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                         <span className="font-bold text-sm text-stone-900">{trx.customerName}</span>
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           trx.paymentMethod === 'QRIS'
-                            ? 'bg-purple-50 text-purple-600 border border-purple-200'
-                            : 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                            ? 'bg-stone-100 text-stone-900 border border-stone-300'
+                            : 'bg-stone-100 text-stone-900 border border-stone-300'
                         }`}>
                           {trx.paymentMethod}
                         </span>
@@ -977,7 +994,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                         </span>
                       </div>
                       <p className="text-xs text-stone-500 mt-0.5">
-                        {trx.items?.map((i: any) => `${i.name} x${i.quantity}`).join(', ')}
+                        {trx.items?.map((i: any) => `${i.name} x${i.quantity}${i.notes ? ` (${i.notes})` : ''}`).join(', ')}
                       </p>
                       <p className="text-[11px] text-stone-400 font-mono mt-0.5">
                         {new Date(trx.createdAt).toLocaleString('id-ID', {
@@ -990,7 +1007,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="font-bold tracking-tight text-amber-700 text-sm whitespace-nowrap tabular-nums block">
+                      <span className="font-bold tracking-tight text-stone-900 text-sm whitespace-nowrap tabular-nums block">
                         Rp {Number(trx.totalAmount).toLocaleString('id-ID')}
                       </span>
                       {trx.cashAmount != null && (
@@ -1040,7 +1057,7 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                       <p className="text-xs text-stone-500 mt-0.5">
                         {bill.items?.map((i: any) => `${i.menu?.name || 'Menu'} x${i.quantity}`).join(', ')}
                       </p>
-                      <p className="text-xs font-bold text-amber-700 mt-0.5 tabular-nums">
+                      <p className="text-xs font-bold text-stone-900 mt-0.5 tabular-nums">
                         Rp {Number(bill.totalAmount).toLocaleString('id-ID')}
                       </p>
                     </div>
@@ -1054,6 +1071,24 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
                 ))
               )}
             </div>
+          </div>
+        </div>
+      )}
+      {/* MODAL PEMBERITAHUAN BILL PENDING */}
+      {pendingSavedInfo && (
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white border border-stone-200 rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <h3 className="text-lg font-bold text-stone-900 mb-1">Disimpan ke Bill Pending</h3>
+            <p className="text-xs text-stone-500 mb-4">
+              Pesanan atas nama <span className="font-bold text-stone-900">{pendingSavedInfo.customerName}</span> sebesar{' '}
+              <span className="font-bold text-stone-900 tabular-nums">Rp {pendingSavedInfo.totalAmount.toLocaleString('id-ID')}</span> berhasil disimpan.
+            </p>
+            <button
+              onClick={() => setPendingSavedInfo(null)}
+              className="w-full bg-stone-900 hover:bg-stone-800 text-white font-bold py-3 rounded-xl text-sm transition active:scale-95"
+            >
+              OK
+            </button>
           </div>
         </div>
       )}

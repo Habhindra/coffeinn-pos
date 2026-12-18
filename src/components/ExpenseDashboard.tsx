@@ -32,6 +32,7 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
   const [date, setDate] = useState(todayStr);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
   useEffect(() => {
     fetchExpenses();
@@ -88,17 +89,20 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
     }
   };
 
-  const handleDeleteExpense = async (id: string, expTitle: string) => {
-    if (!confirm(`Hapus pencatatan pengeluaran "${expTitle}"?`)) return;
+  const confirmDeleteExpense = async () => {
+    if (!deleteTarget) return;
 
     try {
       const res = await fetch('/.netlify/functions/expenses', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id: deleteTarget.id }),
       });
 
-      if (res.ok) fetchExpenses();
+      if (res.ok) {
+        setDeleteTarget(null);
+        fetchExpenses();
+      }
     } catch (err) {
       alert('Gagal menghapus catatan');
     }
@@ -109,7 +113,7 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-stone-200">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-amber-700 tracking-wide">Laporan Pengeluaran</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-stone-900 tracking-wide">Laporan Pengeluaran</h1>
           <p className="text-sm text-stone-500">Catat dan pantau pengeluaran operasional & bahan baku</p>
         </div>
         <button
@@ -123,7 +127,7 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Panel Form Input */}
         <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm h-fit">
-          <div className="flex items-center gap-2 mb-6 text-amber-700">
+          <div className="flex items-center gap-2 mb-6 text-stone-900">
             <Plus size={22} />
             <h2 className="text-lg font-bold text-stone-900">Catat Pengeluaran Baru</h2>
           </div>
@@ -171,12 +175,13 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
             <div>
               <label className="block text-xs font-bold text-stone-600 mb-1">Nominal (Rp)</label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
                 required
-                placeholder="350000"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 font-bold focus:outline-none focus:border-stone-900"
+                placeholder="350.000"
+                value={amount ? parseInt(amount, 10).toLocaleString('id-ID') : ''}
+                onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 font-bold tabular-nums focus:outline-none focus:border-stone-900"
               />
             </div>
 
@@ -205,16 +210,11 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
         <div className="lg:col-span-2 space-y-6">
           {/* Card Summary + Filter Picker Bulan & Tahun */}
           <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 bg-red-50 border border-red-100 rounded-2xl flex items-center justify-center text-red-500">
-                
-              </div>
-              <div>
-                <p className="text-xs font-bold text-stone-400 uppercase tracking-wider">Total Pengeluaran Bulan Ini</p>
-                <p className="text-2xl font-bold tracking-tight text-stone-900">
-                  Rp {totalExpense.toLocaleString('id-ID')}
-                </p>
-              </div>
+            <div>
+              <p className="text-xs font-bold text-stone-400 uppercase tracking-wider">Total Pengeluaran Bulan Ini</p>
+              <p className="text-2xl font-bold tracking-tight text-stone-900">
+                Rp {totalExpense.toLocaleString('id-ID')}
+              </p>
             </div>
 
             {/* Input Picker Kalender Bulan */}
@@ -253,7 +253,7 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <h4 className="font-bold text-stone-900 text-sm">{exp.title}</h4>
-                        <span className="bg-amber-50/60 text-amber-700 border border-stone-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
+                        <span className="bg-stone-100 text-stone-900 border border-stone-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
                           {exp.category}
                         </span>
                       </div>
@@ -264,12 +264,12 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <span className="font-extrabold text-red-500 text-sm">
+                      <span className="font-extrabold text-stone-900 text-sm">
                         -Rp {Number(exp.amount).toLocaleString('id-ID')}
                       </span>
                       <button
-                        onClick={() => handleDeleteExpense(exp.id, exp.title)}
-                        className="text-stone-400 hover:text-red-500 p-1 transition"
+                        onClick={() => setDeleteTarget({ id: exp.id, title: exp.title })}
+                        className="text-stone-400 hover:text-stone-900 p-1 transition"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -281,6 +281,33 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
           </div>
         </div>
       </div>
+      {/* MODAL KONFIRMASI HAPUS PENGELUARAN */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-white border border-stone-200 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 className="text-lg font-bold text-stone-900 mb-1">Hapus Pengeluaran?</h3>
+            <p className="text-xs text-stone-500 mb-5">
+              Yakin ingin menghapus pencatatan <span className="font-bold text-stone-900">"{deleteTarget.title}"</span>?
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold py-2.5 rounded-xl text-xs transition"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteExpense}
+                className="bg-stone-900 hover:bg-stone-800 text-white font-bold py-2.5 rounded-xl text-xs transition"
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

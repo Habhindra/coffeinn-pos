@@ -180,6 +180,7 @@ export const handler: Handler = async (event) => {
             name: item.menu?.name || 'Menu',
             quantity: item.quantity,
             price: Number(item.priceAtSale || item.menu?.price || 0),
+            notes: item.notes || null,
           })),
         })),
       }),

@@ -91,7 +91,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
       {/* Header & Filter Kalender Bulan */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-stone-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-amber-700 tracking-wide">Owner Dashboard</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 tracking-wide">Owner Dashboard</h1>
           <p className="text-xs sm:text-sm text-stone-500">Rekapitulasi Penjualan, HPP & Pengeluaran</p>
         </div>
 
@@ -155,7 +155,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                 onClick={onOpenMenuManagement}
                 className="flex items-center justify-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-white px-2.5 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold shadow-sm transition active:scale-95"
               >
-                 <span className="truncate">Menu</span>
+                 <span className="truncate">Edit Menu</span>
               </button>
             )}
             <button
@@ -176,11 +176,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 mb-6">
             {/* Total Omset Harian (Hari Ini) - Full width di mobile */}
             <div className="col-span-2 lg:col-span-1 bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-sm ">
-              <div className="flex justify-between items-center text-amber-700 mb-1.5">
+              <div className="flex justify-between items-center text-stone-900 mb-1.5">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider">Omset Hari Ini</span>
                 
               </div>
-              <p className="text-xl sm:text-2xl font-bold tracking-tight text-amber-700">
+              <p className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
                 Rp {(data?.summary?.todayOmset || 0).toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-stone-500 mt-1 font-medium">
@@ -222,7 +222,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                 <span className="text-[11px] font-extrabold uppercase tracking-wider">Pengeluaran</span>
                 
               </div>
-              <p className="text-xl sm:text-2xl font-bold tracking-tight text-red-500">
+              <p className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
                 -Rp {(data?.summary?.totalPengeluaran || 0).toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-stone-400 mt-1 font-medium">
@@ -231,15 +231,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
             </div>
 
             {/* Laba Bersih Riil */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200 shadow-sm ">
-              <div className="flex justify-between items-center text-emerald-600 mb-1.5">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-300 shadow-sm ">
+              <div className="flex justify-between items-center text-stone-900 mb-1.5">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider">Laba Bersih Riil</span>
                 
               </div>
-              <p className="text-xl sm:text-2xl font-bold tracking-tight text-emerald-600">
+              <p className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
                 Rp {(data?.summary?.labaBersihRiil || 0).toLocaleString('id-ID')}
               </p>
-              <p className="text-[11px] text-emerald-600/80 mt-1 font-bold">
+              <p className="text-[11px] text-stone-900 mt-1 font-bold">
                 Omset - HPP - Pengeluaran
               </p>
             </div>
@@ -251,7 +251,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
             <div className="bg-white p-4 sm:p-6 rounded-2xl border border-stone-200 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 
-                <h2 className="text-base sm:text-lg font-bold text-stone-900">Menu Terlaris Periode Ini</h2>
+                <h2 className="text-base sm:text-lg font-bold text-stone-900">Menu Terlaris</h2>
               </div>
 
               {!data?.bestSellers || data?.bestSellers?.length === 0 ? (
@@ -265,7 +265,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                       <div key={idx} className="space-y-1">
                         <div className="flex justify-between text-xs font-bold">
                           <span className="text-stone-800">{idx + 1}. {item.name}</span>
-                          <span className="text-amber-700">{item.qty} Porsi (Rp {item.totalSales.toLocaleString('id-ID')})</span>
+                          <span className="text-stone-900">{item.qty} Porsi (Rp {item.totalSales.toLocaleString('id-ID')})</span>
                         </div>
                         <div className="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden">
                           <div
@@ -349,7 +349,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                           />
                           <button
                             onClick={() => removeIngredient(ing.id)}
-                            className="text-red-400 hover:text-red-600 p-1"
+                            className="text-stone-900 hover:text-stone-900 p-1"
                           >
                             <Trash2 size={16} />
                           </button>
@@ -367,7 +367,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
               </div>
 
               {/* Ringkasan Profitability Resep */}
-              <div className="bg-amber-50/60 border border-stone-200 rounded-xl p-3.5 text-xs space-y-1">
+              <div className="bg-stone-100 border border-stone-200 rounded-xl p-3.5 text-xs space-y-1">
                 <div className="flex justify-between font-semibold text-stone-700">
                   <span>Total HPP Resep:</span>
                   <span className="font-bold text-stone-900">Rp {calculatedTotalHPP.toLocaleString('id-ID')}</span>
@@ -376,9 +376,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                   <>
                     <div className="flex justify-between font-semibold text-stone-700">
                       <span>Profit Bersih / Porsi:</span>
-                      <span className="font-bold text-emerald-600">Rp {estimatedProfit.toLocaleString('id-ID')}</span>
+                      <span className="font-bold text-stone-900">Rp {estimatedProfit.toLocaleString('id-ID')}</span>
                     </div>
-                    <div className="flex justify-between font-bold text-amber-800 pt-1 border-t border-stone-200">
+                    <div className="flex justify-between font-bold text-stone-900 pt-1 border-t border-stone-200">
                       <span>Margin Keuntungan:</span>
                       <span>{marginPercentage}%</span>
                     </div>
@@ -415,8 +415,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                         <span className="font-bold text-sm text-stone-900">{trx.customerName}</span>
                         <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
                           trx.paymentMethod === 'QRIS'
-                            ? 'bg-purple-50 text-purple-600 border border-purple-200'
-                            : 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                            ? 'bg-stone-100 text-stone-900 border border-stone-300'
+                            : 'bg-stone-100 text-stone-900 border border-stone-300'
                         }`}>
                           {trx.paymentMethod}
                         </span>
@@ -425,7 +425,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                         </span>
                       </div>
                       <p className="text-xs text-stone-500 mt-0.5">
-                        {trx.items?.map((i: any) => `${i.name} x${i.quantity}`).join(', ')}
+                        {trx.items?.map((i: any) => `${i.name} x${i.quantity}${i.notes ? ` (${i.notes})` : ''}`).join(', ')}
                       </p>
                       <p className="text-[11px] text-stone-400 font-mono mt-0.5">
                         {new Date(trx.createdAt).toLocaleString('id-ID', {
@@ -438,7 +438,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                       </p>
                     </div>
                     <div className="sm:text-right">
-                      <div className="font-bold tracking-tight text-amber-700 text-sm sm:text-base tabular-nums">
+                      <div className="font-bold tracking-tight text-stone-900 text-sm sm:text-base tabular-nums">
                         Rp {Number(trx.totalAmount).toLocaleString('id-ID')}
                       </div>
                       {trx.cashAmount != null && (

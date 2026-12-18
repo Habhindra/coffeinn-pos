@@ -138,7 +138,7 @@ export const MenuManagement: React.FC<MenuManagementProps> = ({ onBackToDashboar
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-stone-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-amber-700 tracking-wide">Manajemen Menu & HPP</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 tracking-wide">Manajemen Menu & HPP</h1>
           <p className="text-xs sm:text-sm text-stone-500">Kelola daftar produk, harga jual, dan HPP bahan baku per porsi</p>
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
@@ -182,10 +182,7 @@ export const MenuManagement: React.FC<MenuManagementProps> = ({ onBackToDashboar
 
                   return (
                     <tr key={menu.id} className="hover:bg-stone-50/80 transition">
-                      <td className="p-4 font-bold text-stone-900 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-amber-50/60 border border-stone-200 flex items-center justify-center text-amber-700">
-                          
-                        </div>
+                      <td className="p-4 font-bold text-stone-900">
                         {menu.name}
                       </td>
                       <td className="p-4">
@@ -199,20 +196,20 @@ export const MenuManagement: React.FC<MenuManagementProps> = ({ onBackToDashboar
                       <td className="p-4 font-bold text-stone-500">
                         Rp {menuHpp.toLocaleString('id-ID')}
                       </td>
-                      <td className="p-4 font-bold text-emerald-600">
+                      <td className="p-4 font-bold text-stone-900">
                         +Rp {menuProfit.toLocaleString('id-ID')}
                       </td>
                       <td className="p-4">
                         <div className="flex justify-center gap-2">
                           <button
                             onClick={() => handleOpenEditModal(menu)}
-                            className="p-2 bg-stone-100 hover:bg-slate-200 text-amber-700 rounded-lg transition"
+                            className="p-2 bg-stone-100 hover:bg-slate-200 text-stone-900 rounded-lg transition"
                           >
                             <Edit2 size={16} />
                           </button>
                           <button
                             onClick={() => handleDelete(menu.id, menu.name)}
-                            className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition"
+                            className="p-2 bg-stone-100 hover:bg-stone-100 text-stone-900 rounded-lg transition"
                           >
                             <Trash2 size={16} />
                           </button>
@@ -295,16 +292,16 @@ export const MenuManagement: React.FC<MenuManagementProps> = ({ onBackToDashboar
               </div>
 
               {/* Box Preview Profitability */}
-              <div className="bg-amber-50/60 border border-stone-200 rounded-xl p-3 text-xs space-y-1">
+              <div className="bg-stone-100 border border-stone-200 rounded-xl p-3 text-xs space-y-1">
                 <div className="flex justify-between font-semibold text-stone-600">
                   <span>Estimasi Laba per Cup:</span>
-                  <span className="font-bold text-emerald-600">
+                  <span className="font-bold text-stone-900">
                     Rp {(priceNum - hppNum > 0 ? priceNum - hppNum : 0).toLocaleString('id-ID')}
                   </span>
                 </div>
                 <div className="flex justify-between font-semibold text-stone-600">
                   <span>Margin Profit:</span>
-                  <span className="font-bold text-amber-700">{profitMargin}%</span>
+                  <span className="font-bold text-stone-900">{profitMargin}%</span>
                 </div>
               </div>
 
