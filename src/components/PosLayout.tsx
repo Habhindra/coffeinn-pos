@@ -163,16 +163,16 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
 
   return (
     <div className="relative flex flex-col lg:flex-row h-screen bg-slate-100 text-slate-800 overflow-hidden font-sans">
-      <div className="flex-1 flex flex-col p-4 sm:p-6 overflow-y-auto pb-24 lg:pb-6">
-        <div className="flex justify-between items-center mb-6 pb-4 border-b border-slate-200">
+      <div className="flex-1 flex flex-col p-4 sm:p-6 overflow-y-auto pb-28 lg:pb-6">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5 pb-4 border-b border-slate-200">
           <div>
-            <h1 className="text-2xl font-black text-sky-600 tracking-wide">Coffeinn POS</h1>
-            <p className="text-sm text-slate-500">
+            <h1 className="text-xl sm:text-2xl font-black text-sky-600 tracking-wide">Coffeinn POS</h1>
+            <p className="text-xs sm:text-sm text-slate-500">
               Kasir Aktif: <span className="font-bold text-slate-800">{currentUser.name}</span> ({currentUser.role})
             </p>
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {currentUser.role === 'OWNER' && onOpenDashboard && (
               <button
                 onClick={onOpenDashboard}
@@ -457,18 +457,28 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
         </div>
       </div>
 
-      {/* FLOATING BUTTON KERANJANG MOBILE */}
-      <div className="lg:hidden fixed bottom-6 right-6 z-40">
+      {/* FLOATING BAR KERANJANG MOBILE */}
+      <div className="lg:hidden fixed bottom-4 left-4 right-4 z-40">
         <button
           onClick={() => setIsMobileCartOpen(true)}
-          className="relative bg-sky-500 hover:bg-sky-600 text-white p-4 rounded-full shadow-xl shadow-sky-500/30 flex items-center justify-center transition active:scale-90"
+          className="w-full bg-sky-500 hover:bg-sky-600 text-white px-5 py-3.5 rounded-2xl shadow-xl shadow-sky-500/30 flex items-center justify-between transition active:scale-[0.98]"
         >
-          <ShoppingBag size={26} />
-          {totalItemsCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white font-extrabold text-xs w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow-md">
-              {totalItemsCount}
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <ShoppingBag size={22} />
+              {totalItemsCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center border-2 border-sky-500">
+                  {totalItemsCount}
+                </span>
+              )}
+            </div>
+            <span className="font-bold text-sm">
+              {totalItemsCount > 0 ? `${totalItemsCount} Item di Keranjang` : 'Keranjang Kosong'}
             </span>
-          )}
+          </div>
+          <span className="font-black text-sm">
+            Rp {totalAmount.toLocaleString('id-ID')}
+          </span>
         </button>
       </div>
 
@@ -479,23 +489,188 @@ export const PosLayout: React.FC<PosLayoutProps> = ({ currentUser, onLogout, onO
             onClick={() => setIsMobileCartOpen(false)}
             className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
           />
-          <div className="relative bg-white border-t border-slate-200 rounded-t-3xl p-6 max-h-[85vh] overflow-y-auto shadow-2xl z-10">
-            {/* Konten Mobile Drawer sama persis */}
+          <div className="relative bg-white border-t border-slate-200 rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl z-10">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold text-slate-900">Keranjang Pesanan</h2>
-              <button onClick={() => setIsMobileCartOpen(false)} className="text-slate-400 p-1">
-                <X size={24} />
+              <div className="flex items-center gap-2 text-sky-600">
+                <ShoppingBag size={20} />
+                <h2 className="text-lg font-bold text-slate-900">Keranjang Pesanan</h2>
+              </div>
+              <button
+                onClick={() => setIsMobileCartOpen(false)}
+                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg bg-slate-100"
+              >
+                <X size={20} />
               </button>
             </div>
-            {/* Ringkasan cart & checkout untuk mobile */}
-            <div className="space-y-3">
-              <p className="text-xs text-slate-500">{cart.length} item di keranjang</p>
+
+            <div className="space-y-3 mb-4 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOrderType('DINE_IN')}
+                  className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                    orderType === 'DINE_IN'
+                      ? 'bg-sky-500 text-white shadow-sm'
+                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <Utensils size={14} /> Dine In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrderType('TAKE_AWAY')}
+                  className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                    orderType === 'TAKE_AWAY'
+                      ? 'bg-sky-500 text-white shadow-sm'
+                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <TakeAwayIcon size={14} /> Take Away
+                </button>
+              </div>
+
+              <div className="relative">
+                <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  placeholder="Nama Pelanggan (Opsional)"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  className="w-full bg-white border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 shadow-sm"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2.5 max-h-[30vh] overflow-y-auto pr-1 mb-4">
+              {cart.length === 0 ? (
+                <p className="text-slate-400 text-center py-6 text-sm font-medium">
+                  Keranjang masih kosong
+                </p>
+              ) : (
+                cart.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-slate-50 rounded-xl p-3 flex justify-between items-center border border-slate-200 shadow-sm"
+                  >
+                    <div>
+                      <h4 className="font-bold text-sm text-slate-800">{item.name}</h4>
+                      <p className="text-xs font-bold text-sky-600 mt-0.5">
+                        Rp {(Number(item.price) * item.quantity).toLocaleString('id-ID')}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => updateQuantity(item.id, -1)}
+                        className="w-8 h-8 rounded-lg bg-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-300 active:scale-95 transition"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span className="text-sm font-bold w-5 text-center text-slate-800">
+                        {item.quantity}
+                      </span>
+                      <button
+                        onClick={() => updateQuantity(item.id, 1)}
+                        className="w-8 h-8 rounded-lg bg-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-300 active:scale-95 transition"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-200">
+              <div className="flex justify-between items-center mb-3">
+                <span className="text-slate-600 font-bold text-sm">Total Tagihan</span>
+                <span className="text-xl font-black text-sky-600">
+                  Rp {totalAmount.toLocaleString('id-ID')}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 mb-3">
+                <button
+                  onClick={() => setPaymentMethod('CASH')}
+                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition ${
+                    paymentMethod === 'CASH'
+                      ? 'bg-sky-50 border-sky-500 text-sky-600 shadow-sm'
+                      : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100'
+                  }`}
+                >
+                  <Banknote size={16} /> CASH
+                </button>
+                <button
+                  onClick={() => setPaymentMethod('QRIS')}
+                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition ${
+                    paymentMethod === 'QRIS'
+                      ? 'bg-sky-50 border-sky-500 text-sky-600 shadow-sm'
+                      : 'border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100'
+                  }`}
+                >
+                  <CreditCard size={16} /> QRIS
+                </button>
+              </div>
+
+              {paymentMethod === 'CASH' && (
+                <div className="mb-4">
+                  <label className="block text-xs text-slate-600 font-bold mb-1.5">
+                    Nominal Uang Tunai (Rp)
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="50.000"
+                    value={cashPaid ? formatNumberWithDots(cashPaid) : ''}
+                    onChange={handleCashInputChange}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 font-bold placeholder-slate-400 focus:outline-none focus:border-sky-500 text-sm tracking-wide shadow-sm"
+                  />
+                  <div className="grid grid-cols-3 gap-1.5 mt-2">
+                    <button
+                      type="button"
+                      onClick={() => setCashPaid(totalAmount.toString())}
+                      className="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-sky-600 font-bold text-[11px] border border-slate-200 transition active:scale-95"
+                    >
+                      Uang Pas
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCashPaid('50000')}
+                      className="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] border border-slate-200 transition active:scale-95"
+                    >
+                      50.000
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCashPaid('100000')}
+                      className="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] border border-slate-200 transition active:scale-95"
+                    >
+                      100.000
+                    </button>
+                  </div>
+                  {numericCashPaid > 0 && (
+                    <p
+                      className={`text-xs mt-2 font-bold ${
+                        change >= 0 ? 'text-emerald-600' : 'text-red-500'
+                      }`}
+                    >
+                      {change >= 0
+                        ? `Kembalian: Rp ${change.toLocaleString('id-ID')}`
+                        : `Kurang: Rp ${Math.abs(change).toLocaleString('id-ID')}`}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <button
-                disabled={cart.length === 0 || isProcessing}
+                disabled={
+                  cart.length === 0 ||
+                  isProcessing ||
+                  (paymentMethod === 'CASH' && numericCashPaid < totalAmount)
+                }
                 onClick={handleCheckout}
-                className="w-full bg-sky-500 text-white py-3 rounded-xl font-bold text-sm"
+                className="w-full bg-sky-500 hover:bg-sky-600 disabled:opacity-50 text-white py-3.5 rounded-xl font-extrabold text-sm transition active:scale-95 shadow-md shadow-sky-500/20"
               >
-                {isProcessing ? 'Memproses...' : `Proses Bayar (Rp ${totalAmount.toLocaleString('id-ID')})`}
+                {isProcessing ? 'Memproses Transaksi...' : 'PROSES BAYAR'}
               </button>
             </div>
           </div>

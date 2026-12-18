@@ -136,12 +136,12 @@ export const MenuManagement: React.FC<MenuManagementProps> = ({ onBackToDashboar
   return (
     <div className="min-h-screen bg-slate-100 text-slate-800 p-4 sm:p-8 font-sans">
       {/* Header */}
-      <div className="flex justify-between items-center mb-8 pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-slate-200">
         <div>
-          <h1 className="text-3xl font-black text-sky-600 tracking-wide">Manajemen Menu & HPP</h1>
-          <p className="text-sm text-slate-500">Kelola daftar produk, harga jual, dan HPP bahan baku per porsi</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-sky-600 tracking-wide">Manajemen Menu & HPP</h1>
+          <p className="text-xs sm:text-sm text-slate-500">Kelola daftar produk, harga jual, dan HPP bahan baku per porsi</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 w-full sm:w-auto">
           <button
             onClick={onBackToDashboard}
             className="flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition active:scale-95"
