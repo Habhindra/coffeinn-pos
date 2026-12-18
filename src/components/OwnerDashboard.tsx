@@ -19,10 +19,13 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  // State Kalender (Bulan & Tahun, Format: YYYY-MM)
+  // State Kalender (Mode Bulan: YYYY-MM atau Mode Tanggal: YYYY-MM-DD)
   const now = new Date();
   const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const [filterMode, setFilterMode] = useState<'MONTH' | 'DATE'>('MONTH');
   const [selectedMonthYear, setSelectedMonthYear] = useState<string>(currentMonthStr);
+  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
 
   // State Kalkulator HPP Resep
   const [recipeName, setRecipeName] = useState('');
@@ -34,13 +37,19 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
 
   useEffect(() => {
     fetchDashboardData();
-  }, [selectedMonthYear]);
+  }, [selectedMonthYear, selectedDate, filterMode]);
 
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [yearStr, monthStr] = selectedMonthYear.split('-');
-      const res = await fetch(`/.netlify/functions/owner-dashboard?month=${monthStr}&year=${yearStr}`);
+      let url = '';
+      if (filterMode === 'DATE') {
+        url = `/.netlify/functions/owner-dashboard?date=${selectedDate}`;
+      } else {
+        const [yearStr, monthStr] = selectedMonthYear.split('-');
+        url = `/.netlify/functions/owner-dashboard?month=${monthStr}&year=${yearStr}`;
+      }
+      const res = await fetch(url);
       if (res.ok) {
         const result = await res.json();
         setData(result);
@@ -78,107 +87,156 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
   const marginPercentage = sellingPrice > 0 ? ((estimatedProfit / sellingPrice) * 100).toFixed(1) : '0';
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800 p-4 sm:p-8 font-sans pb-12">
+    <div className="min-h-screen bg-stone-100 text-stone-800 p-4 sm:p-8 font-sans pb-12">
       {/* Header & Filter Kalender Bulan */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-slate-200">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-stone-200">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-sky-600 tracking-wide">Owner Dashboard</h1>
-          <p className="text-xs sm:text-sm text-slate-500">Rekapitulasi Penjualan, HPP & Pengeluaran</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-amber-700 tracking-wide">Owner Dashboard</h1>
+          <p className="text-xs sm:text-sm text-stone-500">Rekapitulasi Penjualan, HPP & Pengeluaran</p>
         </div>
 
-        {/* Filter Kalender Bulan & Tombol Navigasi */}
-        <div className="flex flex-col sm:flex-row w-full md:w-auto gap-2 items-stretch sm:items-center">
-          {/* Input Picker Kalender Bulan */}
-          <div className="flex items-center gap-2 bg-white border border-slate-300 rounded-xl px-3 py-2 shadow-sm">
-            <Calendar size={18} className="text-sky-600" />
-            <input
-              type="month"
-              value={selectedMonthYear}
-              onChange={(e) => setSelectedMonthYear(e.target.value)}
-              className="bg-transparent text-xs sm:text-sm font-bold text-slate-800 focus:outline-none cursor-pointer"
-            />
+        {/* Filter Kalender Bulan/Tanggal & Tombol Navigasi */}
+        <div className="flex flex-col md:flex-row w-full md:w-auto gap-2.5 items-stretch md:items-center">
+          {/* Baris 1 Mobile: Toggle Mode + Picker */}
+          <div className="flex gap-2 w-full md:w-auto">
+            <div className="flex bg-white border border-stone-300 rounded-xl p-1 shadow-sm shrink-0">
+              <button
+                type="button"
+                onClick={() => setFilterMode('MONTH')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  filterMode === 'MONTH' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100'
+                }`}
+              >
+                Bulan
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterMode('DATE')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  filterMode === 'DATE' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:bg-stone-100'
+                }`}
+              >
+                Tanggal
+              </button>
+            </div>
+
+            <div className="flex-1 md:flex-initial flex items-center gap-2 bg-white border border-stone-300 rounded-xl px-3 py-2 shadow-sm">
+              
+              {filterMode === 'MONTH' ? (
+                <input
+                  type="month"
+                  value={selectedMonthYear}
+                  onChange={(e) => setSelectedMonthYear(e.target.value)}
+                  className="w-full bg-transparent text-xs sm:text-sm font-bold text-stone-800 focus:outline-none cursor-pointer"
+                />
+              ) : (
+                <input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="w-full bg-transparent text-xs sm:text-sm font-bold text-stone-800 focus:outline-none cursor-pointer"
+                />
+              )}
+            </div>
           </div>
 
-          {onOpenExpenses && (
+          {/* Baris 2 Mobile: Tombol Navigasi 3 Kolom Rapi */}
+          <div className="grid grid-cols-3 sm:flex gap-2">
+            {onOpenExpenses && (
+              <button
+                onClick={onOpenExpenses}
+                className="flex items-center justify-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-2.5 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition active:scale-95 shadow-sm"
+              >
+                 <span className="truncate">Pengeluaran</span>
+              </button>
+            )}
+            {onOpenMenuManagement && (
+              <button
+                onClick={onOpenMenuManagement}
+                className="flex items-center justify-center gap-1.5 bg-stone-900 hover:bg-stone-800 text-white px-2.5 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold shadow-sm transition active:scale-95"
+              >
+                 <span className="truncate">Menu</span>
+              </button>
+            )}
             <button
-              onClick={onOpenExpenses}
-              className="flex items-center justify-center gap-2 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition active:scale-95 shadow-sm"
+              onClick={onBackToPos}
+              className="flex items-center justify-center gap-1.5 bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 px-2.5 sm:px-3.5 py-2.5 rounded-xl text-[11px] sm:text-sm font-bold shadow-sm transition active:scale-95"
             >
-              <Receipt size={16} /> Pengeluaran
+               <span>Kembali</span>
             </button>
-          )}
-          {onOpenMenuManagement && (
-            <button
-              onClick={onOpenMenuManagement}
-              className="flex items-center justify-center gap-2 bg-sky-500 hover:bg-sky-600 text-white px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold shadow-md shadow-sky-500/20 transition active:scale-95"
-            >
-              <Coffee size={16} /> Kelola Menu
-            </button>
-          )}
-          <button
-            onClick={onBackToPos}
-            className="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition active:scale-95"
-          >
-            <ArrowLeft size={16} /> POS
-          </button>
+          </div>
         </div>
       </div>
 
       {loading ? (
-        <div className="text-center py-20 text-slate-400 font-medium text-sm">Memuat laporan periode pilihan...</div>
+        <div className="text-center py-20 text-stone-400 font-medium text-sm">Memuat laporan periode pilihan...</div>
       ) : (
         <>
-          {/* Summary Financial Card Berdasarkan Bulan Dipilih */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6">
-            {/* Total Omset */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex justify-between items-center text-slate-400 mb-1.5">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider">Total Omset</span>
-                <DollarSign size={18} className="text-sky-500" />
+          {/* Summary Financial Card Berdasarkan Bulan/Tanggal Dipilih */}
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 mb-6">
+            {/* Total Omset Harian (Hari Ini) - Full width di mobile */}
+            <div className="col-span-2 lg:col-span-1 bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-sm ">
+              <div className="flex justify-between items-center text-amber-700 mb-1.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider">Omset Hari Ini</span>
+                
               </div>
-              <p className="text-xl sm:text-2xl font-black text-slate-900">
+              <p className="text-xl sm:text-2xl font-bold tracking-tight text-amber-700">
+                Rp {(data?.summary?.todayOmset || 0).toLocaleString('id-ID')}
+              </p>
+              <p className="text-[11px] text-stone-500 mt-1 font-medium">
+                {data?.summary?.todayTransactionCount || 0} Transaksi Hari Ini
+              </p>
+            </div>
+
+            {/* Total Omset Periode */}
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-sm">
+              <div className="flex justify-between items-center text-stone-400 mb-1.5">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider">Total Omset</span>
+                
+              </div>
+              <p className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
                 Rp {(data?.summary?.totalOmset || 0).toLocaleString('id-ID')}
               </p>
-              <p className="text-[11px] text-slate-400 mt-1 font-medium">
+              <p className="text-[11px] text-stone-400 mt-1 font-medium">
                 {data?.transactionCount || 0} Transaksi Terjadi
               </p>
             </div>
 
             {/* Total HPP Bahan Baku */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex justify-between items-center text-slate-400 mb-1.5">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-sm">
+              <div className="flex justify-between items-center text-stone-400 mb-1.5">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider">Total HPP Menu</span>
-                <ShoppingBag size={18} className="text-amber-500" />
+                
               </div>
-              <p className="text-xl sm:text-2xl font-black text-slate-900">
+              <p className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
                 Rp {(data?.summary?.totalHpp || 0).toLocaleString('id-ID')}
               </p>
-              <p className="text-[11px] text-slate-400 mt-1 font-medium">
+              <p className="text-[11px] text-stone-400 mt-1 font-medium">
                 Modal Bahan Baku Terjual
               </p>
             </div>
 
             {/* Total Pengeluaran Operasional */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm">
-              <div className="flex justify-between items-center text-slate-400 mb-1.5">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-stone-200 shadow-sm">
+              <div className="flex justify-between items-center text-stone-400 mb-1.5">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider">Pengeluaran</span>
-                <Wallet size={18} className="text-red-500" />
+                
               </div>
-              <p className="text-xl sm:text-2xl font-black text-red-500">
+              <p className="text-xl sm:text-2xl font-bold tracking-tight text-red-500">
                 -Rp {(data?.summary?.totalPengeluaran || 0).toLocaleString('id-ID')}
               </p>
-              <p className="text-[11px] text-slate-400 mt-1 font-medium">
+              <p className="text-[11px] text-stone-400 mt-1 font-medium">
                 Listrik, Gaji, dll
               </p>
             </div>
 
             {/* Laba Bersih Riil */}
-            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200 shadow-sm bg-gradient-to-br from-white to-emerald-50/30">
+            <div className="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200 shadow-sm ">
               <div className="flex justify-between items-center text-emerald-600 mb-1.5">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider">Laba Bersih Riil</span>
-                <TrendingUp size={18} className="text-emerald-500" />
+                
               </div>
-              <p className="text-xl sm:text-2xl font-black text-emerald-600">
+              <p className="text-xl sm:text-2xl font-bold tracking-tight text-emerald-600">
                 Rp {(data?.summary?.labaBersihRiil || 0).toLocaleString('id-ID')}
               </p>
               <p className="text-[11px] text-emerald-600/80 mt-1 font-bold">
@@ -190,14 +248,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
           {/* Section: Best Seller & Kalkulator HPP */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Menu Terlaris (Best Seller Periode Ini) */}
-            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-stone-200 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
-                <Award className="text-sky-600" size={20} />
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">Menu Terlaris Periode Ini</h2>
+                
+                <h2 className="text-base sm:text-lg font-bold text-stone-900">Menu Terlaris Periode Ini</h2>
               </div>
 
               {!data?.bestSellers || data?.bestSellers?.length === 0 ? (
-                <p className="text-slate-400 text-xs sm:text-sm text-center py-8">Belum ada data penjualan pada bulan ini</p>
+                <p className="text-stone-400 text-xs sm:text-sm text-center py-8">Belum ada data penjualan pada bulan ini</p>
               ) : (
                 <div className="space-y-3">
                   {data?.bestSellers?.map((item: any, idx: number) => {
@@ -206,12 +264,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                     return (
                       <div key={idx} className="space-y-1">
                         <div className="flex justify-between text-xs font-bold">
-                          <span className="text-slate-800">{idx + 1}. {item.name}</span>
-                          <span className="text-sky-600">{item.qty} Porsi (Rp {item.totalSales.toLocaleString('id-ID')})</span>
+                          <span className="text-stone-800">{idx + 1}. {item.name}</span>
+                          <span className="text-amber-700">{item.qty} Porsi (Rp {item.totalSales.toLocaleString('id-ID')})</span>
                         </div>
-                        <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                        <div className="w-full bg-stone-100 h-2.5 rounded-full overflow-hidden">
                           <div
-                            className="bg-sky-500 h-full rounded-full transition-all duration-500"
+                            className="bg-stone-900 h-full rounded-full transition-all duration-500"
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
@@ -223,71 +281,71 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
             </div>
 
             {/* Simulator / Kalkulator HPP Resep Kopi */}
-            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div className="bg-white p-4 sm:p-6 rounded-2xl border border-stone-200 shadow-sm">
               <div className="flex items-center gap-2 mb-4">
-                <Calculator className="text-sky-600" size={20} />
-                <h2 className="text-base sm:text-lg font-bold text-slate-900">Kalkulator HPP Resep Kopi</h2>
+                
+                <h2 className="text-base sm:text-lg font-bold text-stone-900">Kalkulator HPP Resep Kopi</h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">Nama Menu</label>
+                  <label className="block text-[11px] font-bold text-stone-600 mb-1">Nama Menu</label>
                   <input
                     type="text"
                     placeholder="Contoh: Dirty Latte"
                     value={recipeName}
                     onChange={(e) => setRecipeName(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs font-semibold text-stone-800 focus:outline-none focus:border-stone-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">Harga Jual (Rp)</label>
+                  <label className="block text-[11px] font-bold text-stone-600 mb-1">Harga Jual (Rp)</label>
                   <input
                     type="number"
                     placeholder="22000"
                     value={sellingPrice || ''}
                     onChange={(e) => setSellingPrice(Number(e.target.value))}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-sky-500"
+                    className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs font-bold text-stone-800 focus:outline-none focus:border-stone-900"
                   />
                 </div>
               </div>
 
               {/* List Bahan Baku */}
               <div className="space-y-2 mb-4">
-                <label className="block text-[11px] font-bold text-slate-600">Komposisi Bahan Baku</label>
+                <label className="block text-[11px] font-bold text-stone-600">Komposisi Bahan Baku</label>
                 {ingredients.map((ing) => (
-                  <div key={ing.id} className="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-2 sm:items-center">
+                  <div key={ing.id} className="bg-stone-50 p-2.5 rounded-xl border border-stone-200 flex flex-col sm:flex-row gap-2 sm:items-center">
                     <input
                       type="text"
                       placeholder="Nama Bahan"
                       value={ing.name}
                       onChange={(e) => updateIngredient(ing.id, 'name', e.target.value)}
-                      className="w-full sm:flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-800"
+                      className="w-full sm:flex-1 bg-white border border-stone-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-stone-800"
                     />
                     <div className="flex gap-2 items-center justify-between sm:justify-start">
                       <div className="flex flex-col">
-                        <span className="text-[9px] font-bold text-slate-400">Takaran</span>
+                        <span className="text-[9px] font-bold text-stone-400">Takaran</span>
                         <div className="flex gap-1 items-center">
                           <input
                             type="number"
                             placeholder="18"
                             value={ing.amountUsed || ''}
                             onChange={(e) => updateIngredient(ing.id, 'amountUsed', Number(e.target.value))}
-                            className="w-14 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800"
+                            className="w-14 bg-white border border-stone-200 rounded-lg px-2 py-1 text-xs font-bold text-stone-800"
                           />
-                          <span className="text-[10px] font-bold text-slate-400">{ing.unit}</span>
+                          <span className="text-[10px] font-bold text-stone-400">{ing.unit}</span>
                         </div>
                       </div>
 
                       <div className="flex flex-col">
-                        <span className="text-[9px] font-bold text-slate-400">Modal (Rp/{ing.unit})</span>
+                        <span className="text-[9px] font-bold text-stone-400">Modal (Rp/{ing.unit})</span>
                         <div className="flex gap-1 items-center">
                           <input
                             type="number"
                             placeholder="200"
                             value={ing.costPerUnit || ''}
                             onChange={(e) => updateIngredient(ing.id, 'costPerUnit', Number(e.target.value))}
-                            className="w-18 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800"
+                            className="w-18 bg-white border border-stone-200 rounded-lg px-2 py-1 text-xs font-bold text-stone-800"
                           />
                           <button
                             onClick={() => removeIngredient(ing.id)}
@@ -302,25 +360,25 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                 ))}
                 <button
                   onClick={addIngredient}
-                  className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition"
+                  className="w-full py-2 bg-stone-100 hover:bg-slate-200 text-stone-600 text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition"
                 >
                   <Plus size={14} /> Tambah Bahan Baku
                 </button>
               </div>
 
               {/* Ringkasan Profitability Resep */}
-              <div className="bg-sky-50 border border-sky-200 rounded-xl p-3.5 text-xs space-y-1">
-                <div className="flex justify-between font-semibold text-slate-700">
+              <div className="bg-amber-50/60 border border-stone-200 rounded-xl p-3.5 text-xs space-y-1">
+                <div className="flex justify-between font-semibold text-stone-700">
                   <span>Total HPP Resep:</span>
-                  <span className="font-bold text-slate-900">Rp {calculatedTotalHPP.toLocaleString('id-ID')}</span>
+                  <span className="font-bold text-stone-900">Rp {calculatedTotalHPP.toLocaleString('id-ID')}</span>
                 </div>
                 {sellingPrice > 0 && (
                   <>
-                    <div className="flex justify-between font-semibold text-slate-700">
+                    <div className="flex justify-between font-semibold text-stone-700">
                       <span>Profit Bersih / Porsi:</span>
                       <span className="font-bold text-emerald-600">Rp {estimatedProfit.toLocaleString('id-ID')}</span>
                     </div>
-                    <div className="flex justify-between font-bold text-sky-700 pt-1 border-t border-sky-200">
+                    <div className="flex justify-between font-bold text-amber-800 pt-1 border-t border-stone-200">
                       <span>Margin Keuntungan:</span>
                       <span>{marginPercentage}%</span>
                     </div>
@@ -328,6 +386,71 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onBackToPos, onO
                 )}
               </div>
             </div>
+          </div>
+
+          {/* Section: Riwayat Transaksi */}
+          <div className="mt-6 bg-white p-4 sm:p-6 rounded-2xl border border-stone-200 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-2">
+                
+                <h2 className="text-base sm:text-lg font-bold text-stone-900">
+                  Riwayat Transaksi ({data?.transactions?.length || 0})
+                </h2>
+              </div>
+              <span className="text-xs font-semibold text-stone-500">
+                {filterMode === 'DATE' ? `Tanggal: ${selectedDate}` : `Bulan: ${selectedMonthYear}`}
+              </span>
+            </div>
+
+            {!data?.transactions || data.transactions.length === 0 ? (
+              <p className="text-stone-400 text-xs sm:text-sm text-center py-8">
+                Belum ada transaksi pada periode ini
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100 max-h-[420px] overflow-y-auto pr-1">
+                {data.transactions.map((trx: any) => (
+                  <div key={trx.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-bold text-sm text-stone-900">{trx.customerName}</span>
+                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                          trx.paymentMethod === 'QRIS'
+                            ? 'bg-purple-50 text-purple-600 border border-purple-200'
+                            : 'bg-emerald-50 text-emerald-600 border border-emerald-200'
+                        }`}>
+                          {trx.paymentMethod}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-stone-100 text-stone-600 border border-stone-200">
+                          {trx.orderType === 'TAKE_AWAY' ? 'Take Away' : 'Dine In'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-stone-500 mt-0.5">
+                        {trx.items?.map((i: any) => `${i.name} x${i.quantity}`).join(', ')}
+                      </p>
+                      <p className="text-[11px] text-stone-400 font-mono mt-0.5">
+                        {new Date(trx.createdAt).toLocaleString('id-ID', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </p>
+                    </div>
+                    <div className="sm:text-right">
+                      <div className="font-bold tracking-tight text-amber-700 text-sm sm:text-base tabular-nums">
+                        Rp {Number(trx.totalAmount).toLocaleString('id-ID')}
+                      </div>
+                      {trx.cashAmount != null && (
+                        <div className="text-[11px] text-stone-500 tabular-nums">
+                          Bayar: Rp {Number(trx.cashAmount).toLocaleString('id-ID')}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </>
       )}

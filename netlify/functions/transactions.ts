@@ -13,7 +13,11 @@ export const handler: Handler = async (event) => {
 
   try {
     if (method === 'GET') {
+      const statusParam = event.queryStringParameters?.status;
+      const whereClause = statusParam === 'PENDING' ? { status: OrderStatus.PENDING } : {};
+
       const transactions = await prisma.transaction.findMany({
+        where: whereClause,
         include: {
           items: {
             include: { menu: true },
@@ -31,7 +35,7 @@ export const handler: Handler = async (event) => {
 
     if (method === 'POST') {
       const body = JSON.parse(event.body || '{}');
-      const { paymentMethod, customerName, items, totalAmount, cashPaid, changeAmount } = body;
+      const { paymentMethod, customerName, orderType, items, totalAmount, cashPaid, changeAmount, status } = body;
 
       if (!items || !items.length) {
         return {
@@ -41,23 +45,25 @@ export const handler: Handler = async (event) => {
         };
       }
 
-      // Mapping PaymentMethod ke Enum Prisma (CASH / QRIS)
       const validPaymentMethod = paymentMethod === 'QRIS' ? PaymentMethod.QRIS : PaymentMethod.CASH;
+      const orderStatus = status === 'PENDING' ? OrderStatus.PENDING : OrderStatus.COMPLETED;
 
       const transaction = await prisma.transaction.create({
         data: {
           customerName: customerName || '-',
+          orderType: orderType === 'TAKE_AWAY' ? 'TAKE_AWAY' : 'DINE_IN',
           paymentMethod: validPaymentMethod,
           totalAmount: parseFloat(totalAmount),
-          cashAmount: cashPaid ? parseFloat(cashPaid) : null,
-          changeAmount: changeAmount ? parseFloat(changeAmount) : null,
-          status: OrderStatus.COMPLETED,
+          cashAmount: cashPaid != null ? parseFloat(cashPaid) : null,
+          changeAmount: changeAmount != null ? parseFloat(changeAmount) : null,
+          status: orderStatus,
           items: {
             create: items.map((item: any) => ({
               menuId: item.menuId || item.id,
               quantity: parseInt(item.quantity),
               priceAtSale: parseFloat(item.price),
               hppAtSale: parseFloat(item.hpp || 0),
+              notes: item.notes ? String(item.notes) : null,
             })),
           },
         },
@@ -68,6 +74,58 @@ export const handler: Handler = async (event) => {
 
       return {
         statusCode: 201,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ success: true, transaction }),
+      };
+    }
+
+    if (method === 'PUT') {
+      const body = JSON.parse(event.body || '{}');
+      const { id, paymentMethod, customerName, orderType, items, totalAmount, cashPaid, changeAmount, status } = body;
+
+      if (!id) {
+        return {
+          statusCode: 400,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: 'ID Transaksi diperlukan' }),
+        };
+      }
+
+      const validPaymentMethod = paymentMethod === 'QRIS' ? PaymentMethod.QRIS : PaymentMethod.CASH;
+      const orderStatus = status === 'PENDING' ? OrderStatus.PENDING : OrderStatus.COMPLETED;
+
+      const transaction = await prisma.transaction.update({
+        where: { id },
+        data: {
+          customerName: customerName || '-',
+          orderType: orderType === 'TAKE_AWAY' ? 'TAKE_AWAY' : 'DINE_IN',
+          paymentMethod: validPaymentMethod,
+          totalAmount: parseFloat(totalAmount),
+          cashAmount: cashPaid != null ? parseFloat(cashPaid) : null,
+          changeAmount: changeAmount != null ? parseFloat(changeAmount) : null,
+          status: orderStatus,
+          ...(items && items.length > 0
+            ? {
+                items: {
+                  deleteMany: {},
+                  create: items.map((item: any) => ({
+                    menuId: item.menuId || item.id,
+                    quantity: parseInt(item.quantity),
+                    priceAtSale: parseFloat(item.price),
+                    hppAtSale: parseFloat(item.hpp || 0),
+                    notes: item.notes ? String(item.notes) : null,
+                  })),
+                },
+              }
+            : {}),
+        },
+        include: {
+          items: true,
+        },
+      });
+
+      return {
+        statusCode: 200,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ success: true, transaction }),
       };

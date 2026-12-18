@@ -28,47 +28,20 @@ export const handler: Handler = async (event) => {
       };
     }
 
-    // 1. Cek langsung PIN Fallback Standar
-    if (pin === '111111') {
+    // Pencarian PIN ke Database User
+    const user = await prisma.user.findFirst({
+      where: { pin: pin.toString() },
+    });
+
+    if (user) {
       return {
         statusCode: 200,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           success: true,
-          user: { id: 'kasir-1', name: 'Kasir Shift 1', role: 'CASHIER' },
+          user: { id: user.id, name: user.name, role: user.role },
         }),
       };
-    }
-
-    if (pin === '123456') {
-      return {
-        statusCode: 200,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          success: true,
-          user: { id: 'owner-1', name: 'Owner Coffeinn', role: 'OWNER' },
-        }),
-      };
-    }
-
-    // 2. Pencarian ke Database Supabase jika ada PIN kustom
-    try {
-      const user = await prisma.user.findFirst({
-        where: { pin: pin.toString() },
-      });
-
-      if (user) {
-        return {
-          statusCode: 200,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            success: true,
-            user: { id: user.id, name: user.name, role: user.role },
-          }),
-        };
-      }
-    } catch (dbErr) {
-      console.warn('Gagal membaca tabel User dari database, menggunakan validasi fallback PIN.');
     }
 
     // Jika PIN tidak cocok

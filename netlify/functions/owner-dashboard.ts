@@ -32,16 +32,32 @@ export const handler: Handler = async (event) => {
       selectedYear = now.getFullYear();
     }
 
-    // Awal & Akhir Bulan yang Dipilih
-    const startOfSelectedMonth = new Date(selectedYear, selectedMonth, 1);
-    const endOfSelectedMonth = new Date(selectedYear, selectedMonth + 1, 0, 23, 59, 59, 999);
+    // Awal & Akhir Bulan yang Dipilih (atau Tanggal spesifik jika params.date dikirim)
+    let startOfPeriod: Date;
+    let endOfPeriod: Date;
 
-    // 1. Ambil Transaksi Penjualan (Pemasukan)
+    if (params.date) {
+      // Format YYYY-MM-DD
+      startOfPeriod = new Date(`${params.date}T00:00:00.000+07:00`);
+      endOfPeriod = new Date(`${params.date}T23:59:59.999+07:00`);
+    } else {
+      startOfPeriod = new Date(selectedYear, selectedMonth, 1);
+      endOfPeriod = new Date(selectedYear, selectedMonth + 1, 0, 23, 59, 59, 999);
+    }
+
+    // Awal & Akhir Hari Ini (WIB / UTC+7)
+    const nowWib = new Date(now.getTime() + 7 * 60 * 60 * 1000);
+    const todayStr = nowWib.toISOString().slice(0, 10);
+    const startOfToday = new Date(`${todayStr}T00:00:00.000+07:00`);
+    const endOfToday = new Date(`${todayStr}T23:59:59.999+07:00`);
+
+    // 1. Ambil Transaksi Penjualan (COMPLETED) sesuai periode
     const transactions = await prisma.transaction.findMany({
       where: {
+        status: 'COMPLETED',
         createdAt: {
-          gte: startOfSelectedMonth,
-          lte: endOfSelectedMonth,
+          gte: startOfPeriod,
+          lte: endOfPeriod,
         },
       },
       include: {
@@ -49,7 +65,31 @@ export const handler: Handler = async (event) => {
           include: { menu: true },
         },
       },
+      orderBy: { createdAt: 'desc' },
     });
+
+    // 1b. Ambil Transaksi Hari Ini (COMPLETED) untuk Total Omset Harian
+    const todayTransactions = await prisma.transaction.findMany({
+      where: {
+        status: 'COMPLETED',
+        createdAt: {
+          gte: startOfToday,
+          lte: endOfToday,
+        },
+      },
+      select: {
+        totalAmount: true,
+        paymentMethod: true,
+      },
+    });
+
+    const todayOmset = todayTransactions.reduce((sum, t) => sum + Number(t.totalAmount || 0), 0);
+    const todayCash = todayTransactions
+      .filter((t) => t.paymentMethod === 'CASH')
+      .reduce((sum, t) => sum + Number(t.totalAmount || 0), 0);
+    const todayQris = todayTransactions
+      .filter((t) => t.paymentMethod === 'QRIS')
+      .reduce((sum, t) => sum + Number(t.totalAmount || 0), 0);
 
     // 2. Ambil Data Pengeluaran (Expense) jika tabel Expense ada
     let expenses: any[] = [];
@@ -57,8 +97,8 @@ export const handler: Handler = async (event) => {
       expenses = await prisma.expense.findMany({
         where: {
           date: {
-            gte: startOfSelectedMonth,
-            lte: endOfSelectedMonth,
+            gte: startOfPeriod,
+            lte: endOfPeriod,
           },
         },
       });
@@ -67,12 +107,19 @@ export const handler: Handler = async (event) => {
     }
 
     let totalOmset = 0;
+    let totalCash = 0;
+    let totalQris = 0;
     let totalHpp = 0;
     const menuSalesMap: { [key: string]: { name: string; qty: number; totalSales: number } } = {};
 
     transactions.forEach((trx) => {
       const amount = Number(trx.totalAmount || 0);
       totalOmset += amount;
+      if (trx.paymentMethod === 'QRIS') {
+        totalQris += amount;
+      } else {
+        totalCash += amount;
+      }
 
       if (trx.items && Array.isArray(trx.items)) {
         trx.items.forEach((item) => {
@@ -107,13 +154,34 @@ export const handler: Handler = async (event) => {
         },
         summary: {
           totalOmset,
+          totalCash,
+          totalQris,
           totalHpp,
           labaKotor,
           totalPengeluaran,
           labaBersihRiil,
+          todayOmset,
+          todayCash,
+          todayQris,
+          todayTransactionCount: todayTransactions.length,
         },
         bestSellers,
         transactionCount: transactions.length,
+        transactions: transactions.map((trx) => ({
+          id: trx.id,
+          customerName: trx.customerName || 'Pelanggan',
+          orderType: trx.orderType || 'DINE_IN',
+          totalAmount: Number(trx.totalAmount || 0),
+          paymentMethod: trx.paymentMethod,
+          cashAmount: trx.cashAmount ? Number(trx.cashAmount) : null,
+          changeAmount: trx.changeAmount ? Number(trx.changeAmount) : null,
+          createdAt: trx.createdAt,
+          items: trx.items.map((item) => ({
+            name: item.menu?.name || 'Menu',
+            quantity: item.quantity,
+            price: Number(item.priceAtSale || item.menu?.price || 0),
+          })),
+        })),
       }),
     };
   } catch (error: any) {

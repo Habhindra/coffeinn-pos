@@ -105,60 +105,60 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800 p-4 sm:p-8 font-sans">
+    <div className="min-h-screen bg-stone-100 text-stone-800 p-4 sm:p-8 font-sans">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8 pb-4 border-b border-stone-200">
         <div>
-          <h1 className="text-3xl font-black text-sky-600 tracking-wide">Laporan Pengeluaran</h1>
-          <p className="text-sm text-slate-500">Catat dan pantau pengeluaran operasional & bahan baku</p>
+          <h1 className="text-3xl font-bold tracking-tight text-amber-700 tracking-wide">Laporan Pengeluaran</h1>
+          <p className="text-sm text-stone-500">Catat dan pantau pengeluaran operasional & bahan baku</p>
         </div>
         <button
           onClick={onBackToDashboard}
-          className="flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition active:scale-95"
+          className="flex items-center gap-2 bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition active:scale-95"
         >
-          <ArrowLeft size={18} /> Kembali ke Dashboard
+           Kembali ke Dashboard
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Panel Form Input */}
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
-          <div className="flex items-center gap-2 mb-6 text-sky-600">
+        <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm h-fit">
+          <div className="flex items-center gap-2 mb-6 text-amber-700">
             <Plus size={22} />
-            <h2 className="text-lg font-bold text-slate-900">Catat Pengeluaran Baru</h2>
+            <h2 className="text-lg font-bold text-stone-900">Catat Pengeluaran Baru</h2>
           </div>
 
           <form onSubmit={handleAddExpense} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Judul / Nama Pengeluaran</label>
+              <label className="block text-xs font-bold text-stone-600 mb-1">Judul / Nama Pengeluaran</label>
               <input
                 type="text"
                 required
                 placeholder="Contoh: Biji Kopi Arabica 2kg"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-semibold focus:outline-none focus:border-sky-500"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 font-semibold focus:outline-none focus:border-stone-900"
               />
             </div>
 
             {/* Input Tanggal Transaksi */}
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Tanggal Transaksi</label>
+              <label className="block text-xs font-bold text-stone-600 mb-1">Tanggal Transaksi</label>
               <input
                 type="date"
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-semibold focus:outline-none focus:border-sky-500 cursor-pointer"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 font-semibold focus:outline-none focus:border-stone-900 cursor-pointer"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Kategori</label>
+              <label className="block text-xs font-bold text-stone-600 mb-1">Kategori</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-semibold focus:outline-none focus:border-sky-500"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 font-semibold focus:outline-none focus:border-stone-900"
               >
                 <option value="Bahan Baku">Bahan Baku (Kopi, Milk, Syrup)</option>
                 <option value="Operasional">Operasional (Cup, Tissue, Packaging)</option>
@@ -169,32 +169,32 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Nominal (Rp)</label>
+              <label className="block text-xs font-bold text-stone-600 mb-1">Nominal (Rp)</label>
               <input
                 type="number"
                 required
                 placeholder="350000"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 font-bold focus:outline-none focus:border-sky-500"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-900 font-bold focus:outline-none focus:border-stone-900"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-600 mb-1">Catatan Tambahan (Opsional)</label>
+              <label className="block text-xs font-bold text-stone-600 mb-1">Catatan Tambahan (Opsional)</label>
               <textarea
                 rows={2}
                 placeholder="Pembelian grosir..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 font-medium focus:outline-none focus:border-sky-500"
+                className="w-full bg-stone-50 border border-stone-200 rounded-xl px-3.5 py-2 text-xs text-stone-900 font-medium focus:outline-none focus:border-stone-900"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-sky-500 hover:bg-sky-600 text-white py-3 rounded-xl font-extrabold text-sm transition active:scale-95 shadow-md shadow-sky-500/20"
+              className="w-full bg-stone-900 hover:bg-stone-800 text-white py-3 rounded-xl font-extrabold text-sm transition active:scale-95 shadow-sm"
             >
               {isSubmitting ? 'Menyimpan...' : 'Simpan Pengeluaran'}
             </button>
@@ -204,62 +204,62 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
         {/* Panel Riwayat & Filter Bulan */}
         <div className="lg:col-span-2 space-y-6">
           {/* Card Summary + Filter Picker Bulan & Tahun */}
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-red-50 border border-red-100 rounded-2xl flex items-center justify-center text-red-500">
-                <Wallet size={24} />
+                
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Pengeluaran Bulan Ini</p>
-                <p className="text-2xl font-black text-slate-900">
+                <p className="text-xs font-bold text-stone-400 uppercase tracking-wider">Total Pengeluaran Bulan Ini</p>
+                <p className="text-2xl font-bold tracking-tight text-stone-900">
                   Rp {totalExpense.toLocaleString('id-ID')}
                 </p>
               </div>
             </div>
 
             {/* Input Picker Kalender Bulan */}
-            <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 self-stretch sm:self-auto justify-center">
-              <Calendar size={18} className="text-sky-600" />
+            <div className="flex items-center gap-2 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 self-stretch sm:self-auto justify-center">
+              
               <input
                 type="month"
                 value={selectedMonthYear}
                 onChange={(e) => setSelectedMonthYear(e.target.value)}
-                className="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"
+                className="bg-transparent text-xs font-bold text-stone-800 focus:outline-none cursor-pointer"
               />
             </div>
           </div>
 
           {/* Daftar Riwayat Pengeluaran */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-4 border-b border-slate-100 font-bold text-slate-900 flex items-center justify-between">
+          <div className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+            <div className="p-4 border-b border-slate-100 font-bold text-stone-900 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Receipt size={18} className="text-sky-600" /> Riwayat Pengeluaran
+                 Riwayat Pengeluaran
               </div>
-              <span className="bg-slate-100 text-slate-600 px-3 py-0.5 rounded-full text-xs font-bold">
+              <span className="bg-stone-100 text-stone-600 px-3 py-0.5 rounded-full text-xs font-bold">
                 {expenses.length} Item
               </span>
             </div>
 
             {loading ? (
-              <div className="text-center py-12 text-slate-400 font-medium">Memuat data pengeluaran...</div>
+              <div className="text-center py-12 text-stone-400 font-medium">Memuat data pengeluaran...</div>
             ) : expenses.length === 0 ? (
-              <div className="text-center py-12 text-slate-400 text-sm font-medium">
+              <div className="text-center py-12 text-stone-400 text-sm font-medium">
                 Belum ada pengeluaran yang dicatat pada bulan ini
               </div>
             ) : (
               <div className="divide-y divide-slate-100">
                 {expenses.map((exp) => (
-                  <div key={exp.id} className="p-4 flex items-center justify-between hover:bg-slate-50/80 transition">
+                  <div key={exp.id} className="p-4 flex items-center justify-between hover:bg-stone-50/80 transition">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <h4 className="font-bold text-slate-900 text-sm">{exp.title}</h4>
-                        <span className="bg-sky-50 text-sky-600 border border-sky-100 px-2 py-0.5 rounded-md text-[10px] font-bold">
+                        <h4 className="font-bold text-stone-900 text-sm">{exp.title}</h4>
+                        <span className="bg-amber-50/60 text-amber-700 border border-stone-200 px-2 py-0.5 rounded-md text-[10px] font-bold">
                           {exp.category}
                         </span>
                       </div>
-                      {exp.notes && <p className="text-xs text-slate-400">{exp.notes}</p>}
-                      <p className="text-[11px] text-slate-500 flex items-center gap-1 font-mono font-bold">
-                        <Calendar size={12} className="text-sky-500" /> {new Date(exp.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                      {exp.notes && <p className="text-xs text-stone-400">{exp.notes}</p>}
+                      <p className="text-[11px] text-stone-500 flex items-center gap-1 font-mono font-bold">
+                         {new Date(exp.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
                       </p>
                     </div>
 
@@ -269,7 +269,7 @@ export const ExpenseDashboard: React.FC<ExpenseDashboardProps> = ({ onBackToDash
                       </span>
                       <button
                         onClick={() => handleDeleteExpense(exp.id, exp.title)}
-                        className="text-slate-400 hover:text-red-500 p-1 transition"
+                        className="text-stone-400 hover:text-red-500 p-1 transition"
                       >
                         <Trash2 size={16} />
                       </button>
